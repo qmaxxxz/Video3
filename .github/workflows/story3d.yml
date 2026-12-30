@@ -1,0 +1,44 @@
+name: Render Story3D
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "story3d/**"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg & dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install edge-tts playwright
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: Generate narasi TTS
+        run: python story3d/02_narasi_tts.py
+
+      - name: Render scene 3D
+        run: python story3d/03_render_scenes.py
+
+      - name: Gabung video
+        run: python story3d/04_gabung_video.py
+
+      - name: Upload hasil video
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-story-3d
+          path: story3d/final_story_3d.mp4
